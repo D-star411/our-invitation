@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maryam, this one is for you</title>
+<meta name="description" content="Open it with the sound on. Danyal">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#06261d">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<meta property="og:title" content="Maryam, this one is for you">
+<meta property="og:description" content="Open it with the sound on. Danyal">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/share.jpg">
+<link rel="icon" href="assets/seal.webp">
+<link rel="preload" href="assets/bellefair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="ambient" aria-hidden="true"></div>
+<main id="stage">
+
+  <!-- 9: the question -->
+  <section class="scene" id="s-finale" data-poster="finale" aria-label="The question">
+    <div class="cover"><img data-src="assets/finale.webp" alt="The two of you on a rooftop above Islamabad at night, looking at the sky"><video data-src="assets/finale.mp4" muted playsinline loop></video></div>
+    <div class="scrim night"></div>
+    <div class="copy top" id="ask">
+      <p class="ur big" lang="ur" dir="rtl">مریم</p>
+      <h2>Will you walk into<br>forever with me?</h2>
+      <button class="btn gold" id="yes"><span class="ur" lang="ur" dir="rtl">قبول ہے</span><span>Qubool hai</span></button>
+    </div>
+    <div class="copy low" id="after" hidden>
+      <h2>See you on 24&nbsp;December&nbsp;2027</h2>
+      <p class="line">In sha Allah. Yours, Danyal</p>
+      <div class="row">
+        <a class="btn" id="tell" target="_blank" rel="noopener" href="https://wa.me/?text=Qubool%20hai%20%E2%9D%A4%EF%B8%8F%20See%20you%20on%2024%20December%202027.">Tell Danyal</a>
+        <button class="btn" id="again">Watch again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8: walima -->
+  <section class="scene" id="s-walima" data-poster="walima" aria-label="Walima">
+    <div class="cover"><img data-src="assets/walima.webp" alt="The couple arm in arm under crystal chandeliers"><video data-src="assets/walima.mp4" muted playsinline loop></video></div>
+    <div class="scrim rose"></div>
+    <div class="copy top">
+      <p class="ur title" lang="ur" dir="rtl">ولیمہ</p>
+      <h2>Walima</h2>
+      <p class="line">Walk in with me.</p>
+      <p class="when">Saturday, 25 December · 7:30 pm</p>
+    </div>
+    <p class="hint">Trail your finger through the light</p>
+  </section>
+
+  <!-- 7: dastarkhwan -->
+  <section class="scene" id="s-dastar" data-poster="dastar" aria-label="The dastarkhwan">
+    <div class="cover"><img data-src="assets/dastar.webp" alt=""></div>
+    <div class="copy top tight">
+      <p class="ur title" lang="ur" dir="rtl">دسترخوان</p>
+      <p class="line">The first plate is yours. Lift a lid.</p>
+    </div>
+    <div id="dishes"></div>
+  </section>
+
+  <!-- 6: baraat -->
+  <section class="scene" id="s-baraat" data-poster="baraat" aria-label="Baraat">
+    <div class="cover"><img data-src="assets/baraat.webp" alt="Danyal arriving in a flower-covered car with dhol players and friends dancing"><video data-src="assets/baraat.mp4" muted playsinline loop></video></div>
+    <div class="scrim night"></div>
+    <div class="copy top">
+      <p class="ur title" lang="ur" dir="rtl">بارات</p>
+      <h2>Baraat</h2>
+      <p class="line">I am bringing the whole city to your door.</p>
+      <p class="when">Friday, 24 December · 7 pm</p>
+    </div>
+    <p class="hint">Tap the sky</p>
+  </section>
+
+  <!-- 5: nikah -->
+  <section class="scene" id="s-nikah" data-poster="nikah" aria-label="Nikah">
+    <div class="cover"><img data-src="assets/nikah.webp" alt="The couple facing each other through strings of jasmine, Faisal Mosque behind them"><video data-src="assets/nikah.mp4" muted playsinline loop></video></div>
+    <div class="scrim ivory"></div>
+    <div id="lanterns"></div>
+    <div class="copy base ink">
+      <p class="ur title" lang="ur" dir="rtl">نکاح</p>
+      <h2>Nikah</h2>
+      <p class="line" id="nikahLine" aria-live="polite">Three lanterns. Three times. Light them.</p>
+      <p class="when">Friday, 24 December · 3 pm, after Jummah</p>
+    </div>
+  </section>
+
+  <!-- 4: mehndi -->
+  <section class="scene" id="s-mehndi" data-poster="mehndi" aria-label="Mehndi">
+    <div class="cover"><img data-src="assets/mehndi.webp" alt="Danyal playing the dholki while Maryam looks at the henna on her hands"><video data-src="assets/mehndi.mp4" muted playsinline loop></video>
+      <button id="drum" aria-label="Play the dholki"></button></div>
+    <div class="scrim teal"></div>
+    <svg id="mandala" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <div class="copy top" id="mehndiCopy">
+      <p class="ur title" lang="ur" dir="rtl">مہندی</p>
+      <h2>Mehndi</h2>
+      <p class="line">Hide my name in your henna.<br>I will find it.</p>
+      <p class="when">Thursday, 23 December · 7 pm</p>
+    </div>
+    <p class="hint" id="drumHint">Tap the dholki, draw the henna</p>
+  </section>
+
+  <!-- 3: the date behind the sehra -->
+  <section class="scene" id="s-date" data-poster="niche" aria-label="The date">
+    <div class="cover"><img data-src="assets/niche.webp" alt=""></div>
+    <div class="copy mid" id="dateCopy">
+      <p class="when">Friday</p>
+      <p class="day">24</p>
+      <h2>December 2027</h2>
+      <p class="line">Islamabad</p>
+      <div id="count" role="timer" aria-label="Countdown to the wedding">
+        <span><b data-c="d">0</b>days</span><span><b data-c="h">0</b>hours</span><span><b data-c="m">0</b>min</span><span><b data-c="s">0</b>sec</span>
+      </div>
+      <a class="btn" href="danyal-maryam.ics" download>Keep the date</a>
+    </div>
+    <div id="sehra" aria-hidden="true"></div>
+    <p class="hint" id="sehraHint">Part the sehra with your finger</p>
+  </section>
+
+  <!-- 2: the couple -->
+  <section class="scene" id="s-couple" data-poster="couple" aria-label="Danyal and Maryam">
+    <div class="cover"><img src="assets/couple.webp" alt="Danyal offering Maryam a red rose under a Mughal arch at sunset"><video data-src="assets/couple.mp4" muted playsinline loop></video></div>
+    <div class="scrim wine"></div>
+    <div class="copy top" id="names">
+      <p class="ur bism" lang="ar" dir="rtl">بسم اللہ الرحمٰن الرحیم</p>
+      <p class="ur names" lang="ur" dir="rtl"><span class="wipe">دانیال</span> <span class="wipe amp">و</span> <span class="wipe">مریم</span></p>
+      <h1>Danyal <i>weds</i> Maryam</h1>
+    </div>
+  </section>
+
+  <!-- 1: the doors -->
+  <section class="scene" id="s-doors" data-poster="couple" aria-label="The haveli doors">
+    <div class="cover" id="doorBox">
+      <button id="knock" aria-label="Knock on the doors">
+        <img class="leaf l" src="assets/leafL.webp" alt=""><img class="leaf r" src="assets/leafR.webp" alt=""></button>
+      <img class="frame" src="assets/doorframe.webp" alt="Carved haveli doors hung with marigolds and lanterns">
+    </div>
+    <div class="scrim foot"></div>
+    <div class="copy base" id="doorCopy"><h2>Someone is waiting for you</h2><p class="line">Knock on the doors</p></div>
+  </section>
+
+  <!-- 0: the card -->
+  <section class="scene on" id="s-card" data-poster="couple" aria-label="The card">
+    <div class="cover" id="card">
+      <img class="flap l" src="assets/cardL.webp" alt=""><img class="flap r" src="assets/cardR.webp" alt="">
+      <button id="seal" aria-label="Break the seal to open the invitation" disabled>
+        <span class="half a"><img src="assets/seal.webp" alt=""><em>D<small>&amp;</small>M</em></span>
+        <span class="half b"><img src="assets/seal.webp" alt=""><em>D<small>&amp;</small>M</em></span>
+      </button>
+    </div>
+    <div class="copy cardcopy" id="cardCopy"><p class="ur" lang="ur" dir="rtl">مریم کے نام</p><h2>Maryam, this one is only for you</h2></div>
+    <p class="hint" id="cardHint" aria-live="polite">Getting it ready</p>
+  </section>
+
+  <div id="wipe" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <nav id="beads" aria-label="Scenes" hidden></nav>
+  <button id="mute" aria-pressed="false" aria-label="Mute sound" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path class="w" d="M15 9a4 4 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M15.500 9.500l5 5m0-5l-5 5"/></svg>
+  </button>
+  <button id="next" aria-label="Next scene" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14.500l7-7 7 7"/></svg><span>Swipe up</span></button>
+</main>
+<div id="turn">Turn your phone upright</div>
+<noscript><p style="color:#f3e3bd;text-align:center;padding:3rem">Danyal weds Maryam. Friday, 24 December 2027, Islamabad.</p></noscript>
+<script src="gsap.min.js"></script>
+<script src="urdu.js?v=2"></script>
+<script src="audio.js?v=2"></script>
+<script src="fx.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
