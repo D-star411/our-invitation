@@ -324,14 +324,14 @@ $('#yes').addEventListener('click', () => {
   at(START, function begin() {                                    // they turn round and dance to the song
     if (!calm && dance.readyState < 3 && waits++ < 6) return later(begin, bar);   // slow line: wait, still on the bar
     if (calm || dance.readyState < 3) { if (calm) $('#danceStill').classList.add('live'); return later(closing, 1); }
-    dancing = true; const t0 = performance.now(); dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
-    dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; dance.playbackRate = Math.abs(late) < .04 ? 1 : gsap.utils.clamp(.88, 1.14, 1 + late); });
+    dancing = true; let jumped = 0, said = false; const t0 = performance.now(), words = () => { if (said) return; said = true; dancing = false; closing(); }; dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
+    dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; if (late > .8 && late < 6 && performance.now() - jumped > 4000 && dance.currentTime < 26) { jumped = performance.now(); dance.currentTime += late + .15; return; } dance.playbackRate = Math.abs(late) < .04 ? 1 : gsap.utils.clamp(.88, 1.14, 1 + late); });   // a weak phone far behind the song jumps ahead
     FX.sweep(); FX.ambient('rose');
     later(() => gsap.timeline().fromTo('#danceLine', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' }).to('#danceLine', { autoAlpha: 0, duration: .6 }, '+=3.2'), (TURN - START) * B);
     later(() => { s.sfx('twinkle', { duck: .7, len: .5 }); FX.shower('rose', 14); }, (TWIRL - START) * B);
     later(() => { pop(.5, .16, { kind: 'heart', k: 1.05, from: FX.H * .3 }); s.sfx('fw1', { delay: .4, duck: .55, len: .6, lift: 1.3 }); buzz([20, 60, 40]); }, (HEART - .9 - START) * B);
-    later(() => { dancing = false; closing(); }, (WORDS - START) * B);
-    dance.addEventListener('ended', () => { sway.currentTime = 0; sway.play().catch(() => {}); sway.classList.add('live'); later(() => { dance.classList.remove('live'); }, .12); });
+    later(words, (WORDS - START) * B + 9);   // normally the words wait until the dance has ended, so they never cover the faces
+    dance.addEventListener('ended', () => { words(); sway.currentTime = 0; sway.play().catch(() => {}); sway.classList.add('live'); later(() => { dance.classList.remove('live'); }, .12); });
   });
   at(28, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: -.4 })); at(END, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: .4 }));
   at(END, () => { const more = () => { if (document.hidden) return; pop(.15 + Math.random() * .7, .08 + Math.random() * .11, { k: .65, from: FX.H * .27 }); }; setInterval(more, bar * 1000); });
