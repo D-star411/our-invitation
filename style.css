@@ -33,6 +33,10 @@ img{-webkit-user-drag:none;pointer-events:none}
 .cover>img,.cover>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover>video{opacity:0;transition:opacity .5s;pointer-events:none}
 .cover>video.live{opacity:1}
+#danceStill{opacity:0;transition:opacity 1.2s}
+#danceStill.live{opacity:1}
+#dance{transition-duration:.7s}
+.caption{position:absolute;left:0;right:0;top:max(8cqh,calc(env(safe-area-inset-top) + 4cqh));text-align:center;font-size:clamp(19px,5.6cqw,30px);color:#ffe9c4;text-shadow:0 2px 14px #050b1e,0 0 3px #050b1ecc;visibility:hidden;pointer-events:none}
 .scrim{position:absolute;inset:0;pointer-events:none}
 .scrim.wine{background:linear-gradient(#3a0815f2,#4a0d1ccc 22%,#4a0d1c66 34%,#4a0d1c00 46%)}
 .scrim.night{background:linear-gradient(#050b1ecc,#050b1e66 34%,#050b1e00 52%)}
@@ -48,6 +52,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .copy.mid{top:23cqh;padding:0 21cqw}
 .copy.base{bottom:9cqh}
 .copy.low{top:33cqh}
+#after{top:29cqh}
 .copy.ink{color:var(--ink);bottom:9.500cqh}
 .copy.ink .title,.copy.ink h2{display:inline-block;vertical-align:middle;padding:0 .18em}
 .copy.ink .title{font-size:min(9.500cqw,5cqh);line-height:1.600}

@@ -20,7 +20,7 @@ gsap.set('.cover', { xPercent: -50, yPercent: -50, x: 0, y: 0 });
 let ready = false;                                            // films wait until the song and pictures are in
 function warm(i) {
   const s = SCENES[i]; if (!s) return;
-  $$(ready ? '[data-src]' : 'img[data-src]', s).forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src'); if (m.tagName === 'VIDEO') { m.addEventListener('playing', () => m.classList.add('live')); m.load(); } else m.decode().catch(() => {}); });
+  $$(ready ? '[data-src]' : 'img[data-src]', s).forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src'); if (m.tagName === 'VIDEO') { if (!m.hasAttribute('data-hold')) m.addEventListener('playing', () => m.classList.add('live')); m.load(); } else m.decode().catch(() => {}); });
 }
 const playVideo = (i, on) => { const v = $('video', SCENES[i]); if (v) on && !calm ? v.play().catch(() => {}) : v.pause(); };
 const ambient = i => { $('#ambient').style.backgroundImage = `url(assets/${SCENES[i].dataset.poster}.webp)`; };
@@ -133,7 +133,7 @@ function go(i, back = false) {
   if (busy || i === cur || i < FIRST || i >= SCENES.length) return;
   if (!back) try { i > cur ? history.pushState({ s: i, n: ++depth }, '') : history.replaceState({ s: i, n: depth }, ''); } catch (e) {}
   const from = cur, a = SCENES[from], b = SCENES[i], fwd = i > from;
-  busy = true; cur = i; warm(i); warm(i + 1); setCurrent(i); LEAVE[key(from)] && LEAVE[key(from)]();
+  busy = true; cur = i; warm(i); warm(i + 1); if (i > 5) warm(9); setCurrent(i); LEAVE[key(from)] && LEAVE[key(from)]();
   gsap.killTweensOf(nextBtn); gsap.to(nextBtn, { autoAlpha: 0, duration: .2 });
   if ($('.hint', b)) gsap.set($('.hint', b), { autoAlpha: 0 });
   $$('.copy', b).forEach(c => gsap.set(c.children, { autoAlpha: 0 }));
@@ -298,15 +298,19 @@ const Dishes = (() => {
 
 /* ---------- 9: the answer ---------- */
 const skyName = i => i ? ['مریم', FX.W / 2, FX.H * .3, FX.W * .56, FX.H * .13, '#ff6b86'] : ['دانیال', FX.W / 2, FX.H * .13, FX.W * .62, FX.H * .13, '#ffc545'];
+const START = 22, TURN = 32, TWIRL = 36, HEART = 62, WORDS = 75, END = 78;   // beats after the drop: turn round, dance, her twirl, the heart with their arms, closing words
 $('#yes').addEventListener('click', () => {
   const s = Sound, B = s.BEAT, bar = s.BAR; busy = answered = true; $('#yes').disabled = true; buzz([20, 60, 40]);
   gsap.to('#ask', { autoAlpha: 0, y: -20, duration: .5 }); gsap.to([beads], { autoAlpha: 0, duration: .5 });
   s.hush(.35);                                                    // silence, one rocket, then the song drops at its loudest bar
   FX.firework(FX.W / 2, FX.H * .26, { kind: 'heart', delay: .35, rise: .5, k: 1.25 }); s.sfx('fw1', { delay: .55 });
+  const dance = $('#dance'), sway = $('#sway'); if (!calm) for (const v of [dance, sway]) v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => {});   // wake the films up now, so they start on the beat
   const T = 2.1; later(() => { s.drop(); buzz([60, 40, 90]); }, T);
   const at = (beats, fn) => later(fn, T + beats * B), pop = (x, y, o) => FX.firework(FX.W * x, FX.H * y, Object.assign({ rise: .45 }, o));
   const xs = [.22, .78, .5, .15, .85, .35, .68, .5];
-  for (let b = 0; b < 48; b++) at(b - .9, () => {
+  let dancing = false;
+  for (let b = 0; b < END; b++) at(b - .9, () => {
+    if (dancing) { if (b % 2 === 0 && (b < TURN || b > TURN + 9)) pop(b % 4 ? .12 : .88, .06 + (b * 37 % 9) / 100, { k: .5, from: FX.H * .27 }); return; }   // small and high, so they never cover the dance or the line
     // free sky first; then to the sides while the names are written; then above the closing words
     const names = b > 2 && b < 24, side = b % 2 ? .1 : .9, y = names ? .08 + (b * 37 % 34) / 100 : b >= 24 ? .08 + (b * 37 % 14) / 100 : .12 + (b * 37 % 26) / 100;
     pop(names ? side : xs[b % 8], y, { k: names ? .55 : b % 8 === 0 ? 1.2 : .8 }); if (b % 4 === 0 && !names) pop(xs[(b + 3) % 8], b < 24 ? .2 : .12, { k: .9, kind: 'willow' });
@@ -314,10 +318,23 @@ $('#yes').addEventListener('click', () => {
   at(4, () => FX.word(...skyName(0), 9));
   at(8, () => FX.word(...skyName(1), 7));
   at(12, () => { s.sfx('finale', { duck: .38, len: 3.2, lift: 1.35 }); FX.shower('rose', 55); });
-  at(24, FX.hideWords);
-  at(26, () => { const a = $('#after'); a.hidden = false; reveal(a); });
-  at(28, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: -.4 })); at(40, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: .4 }));
-  at(48, () => { const more = () => { if (document.hidden) return; pop(.15 + Math.random() * .7, .08 + Math.random() * .13, { k: .65 }); }; setInterval(more, bar * 1000); });
+  at(START - 2, FX.hideWords);
+  const closing = () => { const a = $('#after'); a.hidden = false; reveal(a); };
+  let waits = 0;
+  at(START, function begin() {                                    // they turn round and dance to the song
+    if (!calm && dance.readyState < 3 && waits++ < 6) return later(begin, bar);   // slow line: wait, still on the bar
+    if (calm || dance.readyState < 3) { if (calm) $('#danceStill').classList.add('live'); return later(closing, 1); }
+    dancing = true; const t0 = performance.now(); dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
+    dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; dance.playbackRate = Math.abs(late) < .04 ? 1 : gsap.utils.clamp(.88, 1.14, 1 + late); });
+    FX.sweep(); FX.ambient('rose');
+    later(() => gsap.timeline().fromTo('#danceLine', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' }).to('#danceLine', { autoAlpha: 0, duration: .6 }, '+=3.2'), (TURN - START) * B);
+    later(() => { s.sfx('twinkle', { duck: .7, len: .5 }); FX.shower('rose', 14); }, (TWIRL - START) * B);
+    later(() => { pop(.5, .16, { kind: 'heart', k: 1.05, from: FX.H * .3 }); s.sfx('fw1', { delay: .4, duck: .55, len: .6, lift: 1.3 }); buzz([20, 60, 40]); }, (HEART - .9 - START) * B);
+    later(() => { dancing = false; closing(); }, (WORDS - START) * B);
+    dance.addEventListener('ended', () => { sway.currentTime = 0; sway.play().catch(() => {}); sway.classList.add('live'); later(() => { dance.classList.remove('live'); }, .12); });
+  });
+  at(28, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: -.4 })); at(END, () => s.sfx('fw1', { duck: .5, len: .7, lift: 1.25, pan: .4 }));
+  at(END, () => { const more = () => { if (document.hidden) return; pop(.15 + Math.random() * .7, .08 + Math.random() * .11, { k: .65, from: FX.H * .27 }); }; setInterval(more, bar * 1000); });
 });
 $('#again').addEventListener('click', () => location.reload());
 
