@@ -1,5 +1,5 @@
 /* Videos, songs and pictures come from a fast free network that copies this same GitHub page. If it does not answer, the page's own files are used. */
-const CDN = '';
+const CDN = 'https://cdn.jsdelivr.net/gh/D-star411/our-invitation@13ea9675e3fbed28d35142612428b76be5406e56/';
 const grab = (u, kind) => {
   const read = r => { if (!r.ok) throw 0; return r[kind](); }, own = () => fetch(u).then(read);
   if (!CDN) return own();
