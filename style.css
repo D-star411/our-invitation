@@ -147,7 +147,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke
 #mute:active{transform:scale(.9)}
 #mute svg{width:22px}#mute .x,#mute[aria-pressed=true] .w{display:none}#mute[aria-pressed=true] .x{display:block}
 #next{position:absolute;left:50%;bottom:max(1.600cqh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:grid;justify-items:center;padding:4px 18px;min-height:44px;font-size:min(4cqw,2.200cqh);text-shadow:0 1px 4px #000,0 0 12px #000,0 0 20px #000;color:#fff6df}
-#next svg{width:24px;filter:drop-shadow(0 1px 4px #000);animation:up 1.017s cubic-bezier(.3,0,.2,1) infinite alternate}
+#next svg{width:24px;filter:drop-shadow(0 1px 4px #000)}#next[style*="visibility: inherit"] svg{animation:up 1.017s cubic-bezier(.3,0,.2,1) infinite alternate}
 .mouse #next svg{rotate:180deg;order:2}.mouse #next{align-content:end}.mouse .copy.ink{bottom:10.500cqh}
 @keyframes up{to{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){#next svg,body::before,body::after{animation:none!important}}

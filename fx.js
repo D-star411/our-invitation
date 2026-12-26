@@ -2,10 +2,11 @@
 const FX = (() => {
   const c = document.getElementById('fx'), g = c.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const coarse = matchMedia('(pointer:coarse)').matches;            // phones: a lighter canvas
   let W = 0, H = 0, D = 1, petals = [], sparks = [], rockets = [], steam = [], flash = 0, last = 0, amb = null, ambT = 0, slow = 0, wind = 0, blank = false;
   let q = Math.min(navigator.hardwareConcurrency || 8, (navigator.deviceMemory || 8) * 2) <= 4 ? .6 : 1, low = false;   // q = quality, drops by itself on slow phones
   const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
-  const size = () => { const r = c.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, low ? 1 : 1.5); W = r.width; H = r.height; c.width = W * D; c.height = H * D; };
+  const size = () => { const r = c.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, low || coarse ? 1 : 1.5); W = r.width; H = r.height; c.width = W * D; c.height = H * D; };
   addEventListener('resize', size);
 
   // pre-drawn petals and glow dots keep the frame rate up

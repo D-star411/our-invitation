@@ -12,8 +12,10 @@ const Sound = (() => {
 
   /* decoded before the first tap, so the seal answers instantly */
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext, dec = Offline && new Offline(2, 44100, 44100);
-  const get = n => fetch(`assets/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
-  const load = (step = () => {}) => !dec ? Promise.resolve() : Promise.all(['song', ...SFX.map(n => 's_' + n)].map(n =>
+  const get = n => grab(`assets/${n}.mp3`, 'arrayBuffer');
+  const EARLY = ['song', 's_seal', 's_fabric', 's_doors'], FIRST_FILES = EARLY.length;      // the tap waits only for these; the rest follow behind
+  const load = step => !dec ? Promise.resolve() : some(EARLY, step).then(() => { some(SFX.map(n => 's_' + n).filter(n => !EARLY.includes(n))); });
+  const some = (list, step = () => {}) => Promise.all(list.map(n =>
     get(n).catch(() => get(n)).then(b => new Promise(res => dec.decodeAudioData(b, a => { buf[n] = a; res(); }, res))).catch(() => {})
       .then(() => { step(); if (n === 'song' && want) play(...want); })));   // on a slow line the song joins as soon as it is here
 
@@ -80,5 +82,5 @@ const Sound = (() => {
   function drop() { play(DROP, LEVEL * 1.12, 20000, .02); base = LEVEL; }
   function mute(v) { muted = v; if (ctx) { hold(master.gain); master.gain.linearRampToValueAtTime(v ? 0 : TOP, now() + .15); } }
   document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
-  return { load, unlock, play, sfx, open, mood, hush, drop, mute, toBeat, now, BEAT, BAR, get duckValue() { return duck ? duck.gain.value : null; }, get ready() { return Object.keys(buf).length; } };
+  return { load, FIRST_FILES, unlock, play, sfx, open, mood, hush, drop, mute, toBeat, now, BEAT, BAR, get duckValue() { return duck ? duck.gain.value : null; }, get ready() { return Object.keys(buf).length; } };
 })();

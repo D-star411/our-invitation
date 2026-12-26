@@ -17,13 +17,21 @@ const later = (fn, sec) => setTimeout(fn, sec * 1000);
 gsap.set('.cover', { xPercent: -50, yPercent: -50, x: 0, y: 0 });
 
 /* ---------- media: only the current scene and the next one are loaded ---------- */
+const ORDER = ['couple', 'mehndi', 'nikah', 'baraat', 'dance', 'walima', 'finale', 'sway'].map(n => `assets/${n}.mp4`);     // films arrive in story order; the one she needs next jumps the queue
 let ready = false;                                            // films wait until the song and pictures are in
 function warm(i) {
   const s = SCENES[i]; if (!s) return;
-  $$(ready ? '[data-src]' : 'img[data-src]', s).forEach(m => { m.src = m.dataset.src; m.removeAttribute('data-src'); if (m.tagName === 'VIDEO') { if (!m.hasAttribute('data-hold')) m.addEventListener('playing', () => m.classList.add('live')); m.load(); } else m.decode().catch(() => {}); });
+  $$(ready ? '[data-src]' : 'img[data-src]', s).forEach(m => {
+    const u = m.dataset.src; m.removeAttribute('data-src');
+    if (m.tagName !== 'VIDEO') { pic(m, u); return m.decode().catch(() => {}); }
+    if (!m.hasAttribute('data-hold')) m.addEventListener('playing', () => m.classList.add('live'));
+    m.film = u; film(u).then(src => { if (m.film !== u) return; m.src = src; m.load(); if (m.wanted) m.play().catch(() => {}); });
+  });
 }
-const playVideo = (i, on) => { const v = $('video', SCENES[i]); if (v) on && !calm ? v.play().catch(() => {}) : v.pause(); };
-const ambient = i => { $('#ambient').style.backgroundImage = `url(assets/${SCENES[i].dataset.poster}.webp)`; };
+/* a phone can hold only a few open films, so let go of the ones that are not near */
+const tidy = i => SCENES.forEach((s, k) => { if (k === i || k === i + 1) return; $$('video', s).forEach(v => { if (!v.film) return; v.dataset.src = v.film; v.film = null; v.pause(); v.classList.remove('live'); if (v.src) { v.removeAttribute('src'); v.load(); } }); });
+const playVideo = (i, on) => { const v = $('video', SCENES[i]); if (!v) return; v.wanted = on && !calm; if (!v.src) return; v.wanted ? v.play().catch(() => {}) : v.pause(); };
+const ambient = i => { $('#ambient').style.backgroundImage = `url(${CDN}assets/${SCENES[i].dataset.poster}.webp)`; };
 const setCurrent = i => SCENES.forEach((s, k) => { s.inert = k !== i; });
 
 /* ---------- tilt: hold the phone and the picture, petals and flowers lean with it ---------- */
@@ -71,7 +79,7 @@ const ENTER = {
   walima() { reveal($('.copy', SCENES[8]), .35); Sound.sfx('twinkle', { duck: .5, len: 1 }); FX.shower('blush', 26); },
   finale() { FX.clear(); later(() => cur === 9 && FX.plan(...skyName(0)), 1.5); later(() => cur === 9 && FX.plan(...skyName(1)), 1.9); reveal($('#ask'), .7); Sound.mood(.5); }
 };
-const LEAVE = { date() { Sehra.stop(); }, finale() { Sound.mood(1); } };
+const LEAVE = { date() { Sehra.stop(); }, nikah() { Lanterns.stop(); }, finale() { Sound.mood(1); } };
 
 /* ---------- transitions: each scene arrives in its own way ---------- */
 const poly = pts => 'polygon(' + pts.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')';
@@ -133,7 +141,7 @@ function go(i, back = false) {
   if (busy || i === cur || i < FIRST || i >= SCENES.length) return;
   if (!back) try { i > cur ? history.pushState({ s: i, n: ++depth }, '') : history.replaceState({ s: i, n: depth }, ''); } catch (e) {}
   const from = cur, a = SCENES[from], b = SCENES[i], fwd = i > from;
-  busy = true; cur = i; warm(i); warm(i + 1); if (i > 5) warm(9); setCurrent(i); LEAVE[key(from)] && LEAVE[key(from)]();
+  busy = true; cur = i; warm(i); setCurrent(i); LEAVE[key(from)] && LEAVE[key(from)]();
   gsap.killTweensOf(nextBtn); gsap.to(nextBtn, { autoAlpha: 0, duration: .2 });
   if ($('.hint', b)) gsap.set($('.hint', b), { autoAlpha: 0 });
   $$('.copy', b).forEach(c => gsap.set(c.children, { autoAlpha: 0 }));
@@ -147,7 +155,8 @@ function go(i, back = false) {
   later(() => cur === i && ENTER[key(i)](), calm ? .1 : .55);
   t.eventCallback('onComplete', null); t.then(() => {
     a.classList.remove('on', 'in'); b.classList.add('on'); b.classList.remove('in'); gsap.set(b, { clearProps: 'opacity,clipPath' }); gsap.set($('.cover', a), { x: 0, y: 0, scale: 1 });
-    playVideo(from, false); wipe.replaceChildren(); FX.ambient(PETALS[i]); busy = false;
+    playVideo(from, false); wipe.replaceChildren(); FX.ambient(PETALS[i]); busy = false; tidy(i); later(() => cur === i && !busy && warm(i + 1), .4);   // load the next scene when nothing is moving
+   
     if (queued) { const f = queued; queued = null; f(); } else if (i !== 3 || Sehra.open) offerNext(); else offerNext(3);
   });
   if ($('.hint', b)) hint(b, true);
@@ -157,13 +166,13 @@ function mark() { $$('button', beads).forEach((b, k) => b.setAttribute('aria-cur
 
 /* ---------- 0: the card ---------- */
 const seal = $('#seal'), cardHint = $('#cardHint');
-warm(2); warm(3); ambient(2); setCurrent(0); SCENES[1].classList.add('on'); SCENES[2].classList.add('on');
+warm(0); warm(1); warm(2); ambient(2); setCurrent(0); SCENES[1].classList.add('on'); SCENES[2].classList.add('on');
 gsap.set($('#names').children, { autoAlpha: 0 }); gsap.set($('#doorCopy').children, { autoAlpha: 0 });
 reveal($('#cardCopy'), .3);
 const pics = $$('img', stage).filter(i => i.src).map(i => i.decode().catch(() => {}).then(() => tally()));
-let got = 0; const tally = () => { got++; if (seal.disabled && !ready) cardHint.textContent = `Getting ready ${Math.min(99, got / (pics.length + 14) * 100 | 0)}%`; };
+let got = 0; const tally = () => { got++; if (seal.disabled && !ready) cardHint.textContent = `Getting ready ${Math.min(99, got / (pics.length + Sound.FIRST_FILES) * 100 | 0)}%`; };
 Promise.race([Promise.all([Sound.load(tally), document.fonts.ready, ...pics]), new Promise(r => later(r, 25))]).then(() => {
-  ready = true; warm(2); later(() => warm(3), 1.5); seal.disabled = false; cardHint.textContent = fine ? 'Click the seal' : 'Tap the seal';
+  ready = true; warm(2); later(() => { warm(3); fetchAll(ORDER); }, 1); seal.disabled = false; cardHint.textContent = fine ? 'Click the seal' : 'Tap the seal';
   if (!calm) gsap.to(seal, { scale: 1.05, duration: .52, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 });
 seal.addEventListener('click', () => {
@@ -200,7 +209,7 @@ NAMES.forEach((n, i) => { if (i < FIRST) return; const b = document.createElemen
 /* ---------- 3: the sehra ---------- */
 const Sehra = (() => {
   const box = $('#sehra'), N = 12; let st = [], open = false, on = false, px = null, travel = 0, t = 0;
-  for (let i = 0; i < N; i++) { const im = new Image(); im.src = `assets/strand${i % 2 + 1}.webp`; im.alt = ''; box.append(im); st.push({ im, x: 0, v: 0 }); }
+  for (let i = 0; i < N; i++) { const im = new Image(); im.dataset.src = `assets/strand${i % 2 + 1}.webp`; im.alt = ''; box.append(im); st.push({ im, x: 0, v: 0 }); }
   const home = i => FX.W * (i + .5) / N;
   function tick(_, dt) {
     dt = Math.min(.04, dt / 1000); t += dt; const w = st[0].im.offsetWidth || 40;
@@ -262,10 +271,10 @@ const Henna = (() => {
 
 /* ---------- 5: three lanterns, three times ---------- */
 const Lanterns = (() => {
-  const box = $('#lanterns'), line = $('#nikahLine'); let lit = 0;
-  const bs = [7, 35.5, 64].map((x, i) => { const b = document.createElement('button'); b.style.left = x + 'cqw'; b.setAttribute('aria-label', 'Light lantern ' + (i + 1)); b.innerHTML = '<i></i><img src="assets/lantern.webp" alt=""><em>' + urduSVG('قبول ہے') + '</em>'; box.append(b); return b; });
+  const box = $('#lanterns'), line = $('#nikahLine'), swing = []; let lit = 0;
+  const bs = [7, 35.5, 64].map((x, i) => { const b = document.createElement('button'); b.style.left = x + 'cqw'; b.setAttribute('aria-label', 'Light lantern ' + (i + 1)); b.innerHTML = '<i></i><img data-src="assets/lantern.webp" alt=""><em>' + urduSVG('قبول ہے') + '</em>'; box.append(b); return b; });
   bs.forEach((b, i) => {
-    if (!calm) gsap.fromTo(b, { rotation: -2.2 }, { rotation: 2.2, duration: 2.034, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: -i * .7 });
+    if (!calm) swing[i] = gsap.fromTo(b, { rotation: -2.2 }, { paused: true, rotation: 2.2, duration: 2.034, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: -i * .7 });
     b.addEventListener('click', () => {
       if (b.classList.contains('lit')) return; b.classList.add('lit'); lit++; buzz(lit === 3 ? [15, 60, 15, 60, 40] : 15);
       Sound.sfx('lantern', { rate: [1, 1.122, 1.26][lit - 1], duck: .3, len: 1, lift: lit === 3 ? 1.35 : 1.15 });
@@ -274,14 +283,14 @@ const Lanterns = (() => {
       if (lit === 3) { FX.shower('ivory', 60); Sound.sfx('twinkle', { delay: .9 }); }
     });
   });
-  return { start() { gsap.from(bs, { y: '-110%', duration: 1.3, stagger: .12, ease: 'expo.out' }); } };
+  return { stop() { swing.forEach(t => t.pause()); }, start() { swing.forEach(t => t.play()); gsap.from(bs, { y: '-110%', duration: 1.3, stagger: .12, ease: 'expo.out' }); } };
 })();
 
 /* ---------- 7: dastarkhwan ---------- */
 const Dishes = (() => {
   const box = $('#dishes'); let open = 0;
   const bs = [['biryani', 'Mutton biryani'], ['qorma', 'Chicken qorma'], ['kebab', 'Seekh kebab'], ['naan', 'Roghni naan'], ['halwa', 'Gajar ka halwa'], ['chai', 'Kashmiri chai']].map(([f, n]) => {
-    const b = document.createElement('button'); b.setAttribute('aria-label', 'Lift the lid: ' + n); b.innerHTML = `<img class="food" src="assets/${f}.webp" alt=""><span>${n}</span><img class="lid" src="assets/lid.webp" alt="">`; box.append(b);
+    const b = document.createElement('button'); b.setAttribute('aria-label', 'Lift the lid: ' + n); b.innerHTML = `<img class="food" data-src="assets/${f}.webp" alt=""><span>${n}</span><img class="lid" data-src="assets/lid.webp" alt="">`; box.append(b);
     b.addEventListener('click', () => {
       if (b.dataset.open) return; b.dataset.open = 1; open++; buzz(10);
       const r = b.getBoundingClientRect(), s = stage.getBoundingClientRect(), side = r.left - s.left < FX.W / 2 - 10 ? -1 : 1;
@@ -322,10 +331,10 @@ $('#yes').addEventListener('click', () => {
   const closing = () => { const a = $('#after'); a.hidden = false; reveal(a); };
   let waits = 0;
   at(START, function begin() {                                    // they turn round and dance to the song
-    if (!calm && dance.readyState < 3 && waits++ < 6) return later(begin, bar);   // slow line: wait, still on the bar
+    if (!calm && dance.readyState < 3 && waits++ < 10) return later(begin, bar);   // slow line: wait, still on the bar
     if (calm || dance.readyState < 3) { if (calm) $('#danceStill').classList.add('live'); return later(closing, 1); }
-    dancing = true; let jumped = 0, said = false; const t0 = performance.now(), words = () => { if (said) return; said = true; dancing = false; closing(); }; dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
-    dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; if (late > .8 && late < 6 && performance.now() - jumped > 4000 && dance.currentTime < 26) { jumped = performance.now(); dance.currentTime += late + .15; return; } dance.playbackRate = Math.abs(late) < .04 ? 1 : gsap.utils.clamp(.88, 1.14, 1 + late); });   // a weak phone far behind the song jumps ahead
+    dancing = true; let said = false, rate = 1; const t0 = performance.now(), words = () => { if (said) return; said = true; dancing = false; closing(); }; dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
+    dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; const r = late > .2 ? 1.04 : late < -.2 ? .96 : Math.abs(late) < .06 ? 1 : rate; if (r !== rate) dance.playbackRate = rate = r; });   // one steady speed; only a clear drift is corrected, gently
     FX.sweep(); FX.ambient('rose');
     later(() => gsap.timeline().fromTo('#danceLine', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' }).to('#danceLine', { autoAlpha: 0, duration: .6 }, '+=3.2'), (TURN - START) * B);
     later(() => { s.sfx('twinkle', { duck: .7, len: .5 }); FX.shower('rose', 14); }, (TWIRL - START) * B);
