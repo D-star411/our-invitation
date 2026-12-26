@@ -17,7 +17,7 @@ const later = (fn, sec) => setTimeout(fn, sec * 1000);
 gsap.set('.cover', { xPercent: -50, yPercent: -50, x: 0, y: 0 });
 
 /* ---------- media: only the current scene and the next one are loaded ---------- */
-const ORDER = ['couple', 'mehndi', 'nikah', 'baraat', 'dance', 'walima', 'finale', 'sway'].map(n => `assets/${n}.mp4`);     // films arrive in story order; the one she needs next jumps the queue
+const ORDER = ['couple', 'mehndi', 'nikah', 'baraat', 'walima', 'finale', 'dance', 'sway'].map(n => `assets/${n}.mp4`);     // films arrive in story order; the one she needs next jumps the queue
 let ready = false;                                            // films wait until the song and pictures are in
 function warm(i) {
   const s = SCENES[i]; if (!s) return;
@@ -331,7 +331,7 @@ $('#yes').addEventListener('click', () => {
   const closing = () => { const a = $('#after'); a.hidden = false; reveal(a); };
   let waits = 0;
   at(START, function begin() {                                    // they turn round and dance to the song
-    if (!calm && dance.readyState < 3 && waits++ < 10) return later(begin, bar);   // slow line: wait, still on the bar
+    if (!calm && dance.readyState < 3 && waits++ < 16) return later(begin, bar);   // slow line: wait, still on the bar
     if (calm || dance.readyState < 3) { if (calm) $('#danceStill').classList.add('live'); return later(closing, 1); }
     dancing = true; let said = false, rate = 1; const t0 = performance.now(), words = () => { if (said) return; said = true; dancing = false; closing(); }; dance.play().catch(() => {}); dance.classList.add('live'); later(() => playVideo(9, false), .9);
     dance.addEventListener('timeupdate', () => { const late = (performance.now() - t0) / 1000 - dance.currentTime; const r = late > .2 ? 1.04 : late < -.2 ? .96 : Math.abs(late) < .06 ? 1 : rate; if (r !== rate) dance.playbackRate = rate = r; });   // one steady speed; only a clear drift is corrected, gently
